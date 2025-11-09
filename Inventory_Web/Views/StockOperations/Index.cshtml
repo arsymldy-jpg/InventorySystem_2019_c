@@ -1,0 +1,337 @@
+﻿@model List<Inventory_Web.Controllers.StockOperationDto>
+@{
+    ViewData["Title"] = "تاریخچه عملیات انبار";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="card-title">تاریخچه عملیات انبار</h3>
+            <div>
+                <a href="@Url.Action("Receive")" class="btn btn-success me-2">
+                    <i class="fas fa-sign-in-alt"></i> ورود کالا
+                </a>
+                <a href="@Url.Action("Issue")" class="btn btn-warning">
+                    <i class="fas fa-sign-out-alt"></i> خروج کالا
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        <!-- فرم جستجو و فیلتر پیشرفته -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <form method="get" action="@Url.Action("Index")" id="searchForm" class="row g-3">
+                    <!-- فیلتر تاریخ شمسی -->
+                    <div class="col-md-3">
+                        <label for="fromDate" class="form-label">از تاریخ (شمسی)</label>
+                        <input type="text" name="fromDate" id="fromDate" class="form-control persian-date-picker"
+                               placeholder="1404/01/01" value="@ViewBag.FromDateShamsi">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="toDate" class="form-label">تا تاریخ (شمسی)</label>
+                        <input type="text" name="toDate" id="toDate" class="form-control persian-date-picker"
+                               placeholder="1404/12/29" value="@ViewBag.ToDateShamsi">
+                    </div>
+
+                    <!-- فیلتر مرکز هزینه -->
+                    <div class="col-md-3">
+                        <label for="costCenterId" class="form-label">مرکز هزینه</label>
+                        <select name="costCenterId" id="costCenterId" class="form-control select2-search">
+                            <option value="">-- همه مراکز هزینه --</option>
+                            @foreach (var costCenter in ViewBag.CostCenters as List<Inventory_Web.Controllers.CostCenterDto> ?? new List<Inventory_Web.Controllers.CostCenterDto>())
+                            {
+                                <option value="@costCenter.Id"
+                                        selected="@(Context.Request.Query["costCenterId"] == costCenter.Id.ToString())">
+                                    @costCenter.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- جستجوی متنی -->
+                    <div class="col-md-3">
+                        <label for="searchString" class="form-label">جستجو</label>
+                        <div class="input-group">
+                            <input type="text" name="searchString" id="searchString" class="form-control"
+                                   placeholder="نام کالا یا کد کالا..."
+                                   value="@Context.Request.Query["searchString"]">
+                        </div>
+                    </div>
+
+                    <!-- دکمه‌های action -->
+                    <div class="col-md-12 mt-3">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> اعمال فیلترها
+                            </button>
+                            <button type="button" id="resetFilters" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> پاک کردن فیلترها
+                            </button>
+                            @if (!string.IsNullOrEmpty(Context.Request.Query["searchString"]) ||
+                                !string.IsNullOrEmpty(Context.Request.Query["fromDate"]) ||
+                                !string.IsNullOrEmpty(Context.Request.Query["toDate"]) ||
+                                !string.IsNullOrEmpty(Context.Request.Query["costCenterId"]))
+                            {
+                                <span class="badge bg-info align-self-center">
+                                    <i class="fas fa-filter"></i> فیلتر فعال
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- نمایش وضعیت فیلترها -->
+        @{
+            var hasActiveFilters = !string.IsNullOrEmpty(Context.Request.Query["searchString"]) ||
+                                  !string.IsNullOrEmpty(Context.Request.Query["fromDate"]) ||
+                                  !string.IsNullOrEmpty(Context.Request.Query["toDate"]) ||
+                                  !string.IsNullOrEmpty(Context.Request.Query["costCenterId"]);
+        }
+
+        @if (hasActiveFilters && Model.Count > 0)
+        {
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-filter"></i>
+                <strong>نتایج فیلتر شده</strong>
+                <span class="badge bg-info me-2">@Model.Count نتیجه یافت شد</span>
+
+                @if (!string.IsNullOrEmpty(Context.Request.Query["searchString"]))
+                {
+                    <span class="badge bg-secondary me-1">جستجو: @Context.Request.Query["searchString"]</span>
+                }
+                @if (!string.IsNullOrEmpty(Context.Request.Query["fromDate"]) || !string.IsNullOrEmpty(Context.Request.Query["toDate"]))
+                {
+                    <span class="badge bg-secondary me-1">
+                        تاریخ: @Context.Request.Query["fromDate"] تا @Context.Request.Query["toDate"]
+                    </span>
+                }
+                @if (!string.IsNullOrEmpty(Context.Request.Query["costCenterId"]))
+                {
+                    var costCenterName = (ViewBag.CostCenters as List<Inventory_Web.Controllers.CostCenterDto>)
+                        ?.FirstOrDefault(cc => cc.Id.ToString() == Context.Request.Query["costCenterId"])?.Name;
+                    <span class="badge bg-secondary me-1">مرکز هزینه: @costCenterName</span>
+                }
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info text-center">
+                <i class="fas fa-history fa-2x mb-3"></i>
+                @if (hasActiveFilters)
+                {
+                    <h5>هیچ عملیاتی با فیلترهای اعمال شده یافت نشد</h5>
+                    <p class="mb-0">لطفاً فیلترهای دیگری را امتحان کنید.</p>
+                    <a href="@Url.Action("Index")" class="btn btn-primary mt-2">مشاهده همه عملیات‌ها</a>
+                }
+                else
+                {
+                    <h5>هیچ عملیاتی ثبت نشده است</h5>
+                    <p class="mb-0">هنوز عملیات ورود یا خروج کالا ثبت نشده است.</p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>عملیات</th>
+                            <th>کد اصلی</th>
+                            <th>کالا</th>
+                            <th>انبار</th>
+                            <th>برند</th>
+                            <th>تعداد</th>
+                            <th>مرکز هزینه</th>
+                            <th>تاریخ</th>
+                            <th>شرح</th>
+                            <th>ثبت کننده</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var operation in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (operation.OperationType == "RECEIVE")
+                                    {
+                                        <span class="badge bg-success">ورود</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">خروج</span>
+                                    }
+                                </td>
+                                <td>@operation.ProductMainCode</td>
+                                <td>@operation.ProductName</td>
+                                <td>@operation.WarehouseName</td>
+                                <td>@operation.BrandName</td>
+                                <td>
+                                    <span class="badge @(operation.OperationType == "RECEIVE" ? "bg-success" : "bg-danger")">
+                                        @operation.Quantity
+                                    </span>
+                                </td>
+                                <td>@(operation.CostCenterName ?? "-")</td>
+                                <td class="persian-date">@operation.OperationDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@operation.Reason</td>
+                                <td>@operation.CreatedByName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css" rel="stylesheet">
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            padding: 6px 12px;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 36px;
+            }
+
+        .persian-date-picker {
+            direction: ltr;
+            text-align: right;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/i18n/fa.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+
+    <script>
+        // توابع تبدیل تاریخ شمسی به میلادی
+        function persianToGregorian(persianDateStr) {
+            try {
+                if (!persianDateStr) return null;
+
+                const parts = persianDateStr.split('/');
+                if (parts.length !== 3) return null;
+
+                const year = parseInt(parts[0]);
+                const month = parseInt(parts[1]);
+                const day = parseInt(parts[2]);
+
+                // تبدیل شمسی به میلادی
+                const gregorian = persianDate(persianDateStr).toCalendar('gregorian');
+                return gregorian.format('YYYY-MM-DD');
+            } catch (error) {
+                console.error('خطا در تبدیل تاریخ:', error);
+                return null;
+            }
+        }
+
+        function validateDateRange(fromDate, toDate) {
+            if (fromDate && toDate) {
+                const fromJalali = new persianDate(fromDate);
+                const toJalali = new persianDate(toDate);
+
+                if (fromJalali > toJalali) {
+                    alert('⚠️ تاریخ "از" نمی‌تواند بزرگتر از تاریخ "تا" باشد.');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+
+        $(document).ready(function () {
+            // Initialize Select2 for Cost Center
+            $('#costCenterId').select2({
+                placeholder: "انتخاب مرکز هزینه...",
+                allowClear: true,
+                language: "fa",
+                width: '100%'
+            });
+
+            // Initialize Persian Date Picker
+            $('.persian-date-picker').persianDatepicker({
+                format: 'YYYY/MM/DD',
+                initialValue: false,
+                autoClose: true,
+                position: "auto",
+                observer: true,
+                calendar: {
+                    persian: {
+                        locale: 'fa'
+                    }
+                }
+            });
+
+            // Reset filters
+            $('#resetFilters').click(function () {
+                $('#searchString').val('');
+                $('#fromDate').val('');
+                $('#toDate').val('');
+                $('#costCenterId').val('').trigger('change');
+                $('#searchForm').submit();
+            });
+
+            // در بخش Scripts صفحه Index.cshtml
+            $('#searchForm').submit(function (e) {
+                e.preventDefault();
+
+                const fromDateShamsi = $('#fromDate').val();
+                const toDateShamsi = $('#toDate').val();
+
+                // اعتبارسنجی محدوده تاریخ
+                if (!validateDateRange(fromDateShamsi, toDateShamsi)) {
+                    return false;
+                }
+
+                // تبدیل تاریخ‌ها به میلادی
+                const fromDateMiladi = persianToGregorian(fromDateShamsi);
+                const toDateMiladi = persianToGregorian(toDateShamsi);
+
+                // ساخت URL با پارامترهای میلادی
+                const searchString = $('#searchString').val();
+                const costCenterId = $('#costCenterId').val();
+
+                let queryParams = [];
+
+                if (searchString) queryParams.push(`searchString=${encodeURIComponent(searchString)}`);
+                if (fromDateMiladi) queryParams.push(`fromDate=${fromDateMiladi}`);
+                if (toDateMiladi) queryParams.push(`toDate=${toDateMiladi}`);
+                if (costCenterId) queryParams.push(`costCenterId=${costCenterId}`);
+
+                const queryString = queryParams.length > 0 ? '?' + queryParams.join('&') : '';
+
+                // هدایت به صفحه با پارامترهای میلادی
+                window.location.href = `@Url.Action("Index")${queryString}`;
+            });
+
+        });
+    </script>
+}

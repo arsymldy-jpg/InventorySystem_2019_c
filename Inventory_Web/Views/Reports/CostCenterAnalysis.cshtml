@@ -1,0 +1,165 @@
+﻿@model Inventory_Web.Models.ApiModels.CostCenterAnalysisReport
+@{
+    ViewData["Title"] = "تحلیل مراکز هزینه";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">تحلیل مراکز هزینه</h1>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-start">
+                    <a href="/Reports" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right me-1"></i> بازگشت
+                    </a>
+                    <button onclick="window.print()" class="btn btn-info">
+                        <i class="fas fa-print me-1"></i> چاپ گزارش
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container-fluid">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        <div class="row">
+            <!-- آمار کلی -->
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.TotalCostCenters</h3>
+                        <p>کل مراکز هزینه</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.ActiveCostCenters</h3>
+                        <p>مراکز فعال</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.TotalTransactions</h3>
+                        <p>تراکنش‌ها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-primary">
+                    <div class="inner">
+                        <h3>@Model.TotalItemsIssued.ToString("N0")</h3>
+                        <p>کالاهای تخصیص یافته</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">میانگین تراکنش‌ها</h3>
+                    </div>
+                    <div class="card-body text-center">
+                        <h2 class="text-success">@Model.AverageTransactionsPerCostCenter.ToString("N1")</h2>
+                        <p class="text-muted">میانگین تراکنش به ازای هر مرکز هزینه</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات گزارش</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>تاریخ تولید:</strong>
+                            </div>
+                            <div class="col-6 persian-date">
+                                @Model.GeneratedAt.ToString("yyyy/MM/dd HH:mm")
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>اولین تراکنش:</strong>
+                            </div>
+                            <div class="col-6 persian-date">
+                                @(Model.FirstTransactionOverall?.ToString("yyyy/MM/dd") ?? "ندارد")
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>آخرین تراکنش:</strong>
+                            </div>
+                            <div class="col-6 persian-date">
+                                @(Model.LastTransactionOverall?.ToString("yyyy/MM/dd HH:mm") ?? "ندارد")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- خلاصه وضعیت -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">وضعیت سیستم مراکز هزینه</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-chart-line me-2"></i> عملکرد کلی</h5>
+                            <p class="mb-0">@Model.TotalTransactions تراکنش در @Model.TotalCostCenters مرکز هزینه</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-box me-2"></i> کالاهای تخصیص یافته</h5>
+                            <p class="mb-0">@Model.TotalItemsIssued.ToString("N0") قلم کالا به مراکز هزینه</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-warning">
+                            <h5><i class="fas fa-calculator me-2"></i> میانگین فعالیت</h5>
+                            <p class="mb-0">@Model.AverageTransactionsPerCostCenter.ToString("N1") تراکنش به ازای هر مرکز</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

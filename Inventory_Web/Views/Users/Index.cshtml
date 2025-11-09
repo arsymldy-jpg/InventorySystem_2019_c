@@ -1,0 +1,282 @@
+﻿@model List<Inventory_Web.Controllers.UserDisplayDto>
+@{
+    ViewData["Title"] = "مدیریت کاربران";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="card-title">لیست کاربران</h3>
+            <div>
+                @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper"))
+                {
+                    <a href="@Url.Action("Create")" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> ایجاد کاربر جدید
+                    </a>
+                }
+                <span class="badge bg-primary ms-2">@Model.Count کاربر</span>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-users fa-2x mb-3"></i>
+                <h5>هیچ کاربری یافت نشد</h5>
+                <p class="mb-0">کاربری در سیستم ثبت نشده است.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد پرسنلی</th>
+                            <th>نام و نام خانوادگی</th>
+                            <th>موبایل</th>
+                            <th>نقش</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ انقضا</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@user.PersonnelCode</strong>
+                                </td>
+                                <td>@user.FirstName @user.LastName</td>
+                                <td>@user.Mobile</td>
+                                <td>
+                                    <span class="badge bg-info">@user.RoleName</span>
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">غیرفعال</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(user.ExpiryDate))
+                                    {
+                                        <small>@user.ExpiryDate</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">---</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@Url.Action("Details", new { id = user.Id })"
+                                           class="btn btn-info" title="مشاهده جزئیات">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        <a href="@Url.Action("Edit", new { id = user.Id })"
+                                           class="btn btn-warning" title="ویرایش">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-warning"
+                                                data-bs-toggle="modal" data-bs-target="#changePasswordModal"
+                                                data-userid="@user.Id" data-username="@user.FirstName-@user.LastName">
+                                            <i class="fas fa-key"></i>
+                                        </button>
+                                        @if (user.Id != 1)
+                                        {
+                                            <form asp-action="Deactivate" method="post" style="display: inline;"
+                                                  onsubmit="return confirm('آیا از غیرفعال کردن این کاربر اطمینان دارید؟');">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-secondary" title="غیرفعال کردن">
+                                                    <i class="fas fa-user-slash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <form asp-action="Delete" method="post" style="display: inline;"
+                                                  onsubmit="return confirm('آیا از حذف این کاربر اطمینان دارید؟');">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-danger" title="حذف">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- مودال تغییر رمز عبور -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تغییر رمز عبور کاربر</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="changeUserPasswordForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="changePasswordUserId" name="UserId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">کاربر</label>
+                        <input type="text" class="form-control" id="changePasswordUserName" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="NewPassword" class="form-label">رمز عبور جدید *</label>
+                        <input type="password" class="form-control" id="NewPassword" name="NewPassword" required>
+                        <small class="text-muted">رمز عبور باید حداقل 4 کاراکتر باشد</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ConfirmPassword" class="form-label">تکرار رمز عبور جدید *</label>
+                        <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key"></i> تغییر رمز عبور
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // مدیریت باز کردن مودال تغییر رمز
+            $('#changePasswordModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var userId = button.data('userid');
+                var userName = button.data('username');
+
+                var modal = $(this);
+                modal.find('#changePasswordUserId').val(userId);
+                modal.find('#changePasswordUserName').val(userName);
+            });
+
+            function getApiBaseUrl() {
+                return document.getElementById('apiBaseUrl')?.value;// || 'https://localhost:44342';
+            }
+
+            const apiBaseUrl = getApiBaseUrl();
+
+            // مدیریت ارسال فرم تغییر رمز
+            $('#changeUserPasswordForm').submit(function (e) {
+                e.preventDefault();
+
+                const userId = $('#changePasswordUserId').val();
+                const newPassword = $('#NewPassword').val();
+                const confirmPassword = $('#ConfirmPassword').val();
+
+                // اعتبارسنجی سمت کلاینت
+                if (newPassword.length < 4) {
+                    alert('⚠️ رمز عبور جدید باید حداقل 4 کاراکتر باشد');
+                    return false;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    alert('⚠️ رمز عبور جدید و تکرار آن مطابقت ندارند');
+                    return false;
+                }
+
+                // ارسال درخواست به API
+                const formData = {
+                    UserId: parseInt(userId),
+                    NewPassword: newPassword,
+                    ConfirmPassword: confirmPassword
+                };
+
+                $.ajax({
+                    url: `${apiBaseUrl}/api/Profile/change-user-password`,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    beforeSend: function (xhr) {
+                        // اضافه کردن توکن احراز هویت
+                        const token = getToken();
+                        if (token) {
+                            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                        }
+                    },
+                    success: function (response) {
+                        $('#changePasswordModal').modal('hide');
+                        alert('✅ رمز عبور با موفقیت تغییر یافت');
+                        // ریست کردن فرم
+                        $('#changeUserPasswordForm')[0].reset();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('❌ خطا در تغییر رمز عبور:', error);
+
+                        let errorMessage = 'خطا در تغییر رمز عبور';
+                        if (xhr.responseJSON && xhr.responseJSON.Message) {
+                            errorMessage = xhr.responseJSON.Message;
+                        }
+
+                        alert('❌ ' + errorMessage);
+                    }
+                });
+            });
+
+            // تابع برای دریافت توکن (مشابه قبلی)
+            function getToken() {
+                try {
+                    let token = sessionStorage.getItem('token');
+                    if (token && token !== 'null' && token !== 'undefined') return token;
+
+                    token = localStorage.getItem('token');
+                    if (token && token !== 'null' && token !== 'undefined') return token;
+
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        const [name, value] = cookie.trim().split('=');
+                        if (name === 'InventoryToken' || name === 'token') return value;
+                    }
+
+                    return null;
+                } catch (error) {
+                    console.error('❌ خطا در دریافت توکن:', error);
+                    return null;
+                }
+            }
+        });
+    </script>
+}

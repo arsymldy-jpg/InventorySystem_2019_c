@@ -1,0 +1,167 @@
+﻿@model List<Inventory_Web.Models.ApiModels.BrandInventoryReport>
+@{
+    ViewData["Title"] = "گزارش تفصیلی برندها";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">گزارش تفصیلی برندها</h1>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-start">
+                    <a href="/Reports" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right me-1"></i> بازگشت
+                    </a>
+                    <button onclick="window.print()" class="btn btn-info">
+                        <i class="fas fa-print me-1"></i> چاپ گزارش
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container-fluid">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.Count</h3>
+                        <p>برند دارای موجودی</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.Sum(b => b.TotalProducts)</h3>
+                        <p>کل کالاها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.Sum(b => b.TotalQuantity).ToString("N0")</h3>
+                        <p>موجودی کل</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-primary">
+                    <div class="inner">
+                        <h3>@Model.Sum(b => b.WarehouseDistribution.Sum(w => w.Quantity)).ToString("N0")</h3>
+                        <p>توزیع در انبارها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @foreach (var brand in Model.OrderByDescending(b => b.TotalQuantity))
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-tag text-warning me-2"></i>
+                        @brand.BrandName
+                    </h3>
+                    <div class="card-tools">
+                        <span class="badge bg-info me-2">@brand.TotalProducts کالا</span>
+                        <span class="badge bg-success">@brand.TotalQuantity.ToString("N0") عدد</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>توزیع در انبارها:</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>انبار</th>
+                                            <th>موجودی</th>
+                                            <th>درصد</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var warehouse in brand.WarehouseDistribution.OrderByDescending(w => w.Quantity))
+                                        {
+                                            var percentage = brand.TotalQuantity > 0 ?
+                                                (warehouse.Quantity * 100.0 / brand.TotalQuantity) : 0;
+                                            <tr>
+                                                <td>
+                                                    <i class="fas fa-warehouse text-primary me-2"></i>
+                                                    @warehouse.WarehouseName
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success">@warehouse.Quantity.ToString("N0")</span>
+                                                </td>
+                                                <td>
+                                                    <div class="progress" style="height: 20px;">
+                                                        <div class="progress-bar bg-success"
+                                                             style="width: @percentage.ToString("0")%">
+                                                            @percentage.ToString("0.0")%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>آمار برند:</h5>
+                            <div class="list-group">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    تعداد کالاها
+                                    <span class="badge bg-info rounded-pill">@brand.TotalProducts</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    موجودی کل
+                                    <span class="badge bg-success rounded-pill">@brand.TotalQuantity.ToString("N0")</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    تعداد انبارها
+                                    <span class="badge bg-primary rounded-pill">@brand.WarehouseDistribution.Count</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    میانگین موجودی
+                                    <span class="badge bg-warning rounded-pill">
+                                        @(brand.TotalProducts > 0 ? (brand.TotalQuantity / brand.TotalProducts).ToString("N0") : "0")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

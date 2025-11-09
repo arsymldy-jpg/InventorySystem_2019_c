@@ -1,0 +1,254 @@
+﻿@model List<Inventory_Web.Models.ApiModels.LowStockAlertReport>
+@{
+    ViewData["Title"] = "هشدارهای کمبود موجودی";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">هشدارهای کمبود موجودی</h1>
+            </div>
+            <div class="col-sm-6">
+                <div class="float-start">
+                    <a href="/Reports" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right me-1"></i> بازگشت
+                    </a>
+                    <button onclick="window.print()" class="btn btn-info">
+                        <i class="fas fa-print me-1"></i> چاپ گزارش
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container-fluid">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>همه چیز خوب است!</strong> هیچ کالایی نیاز به سفارش ندارد.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>توجه!</strong> @Model.Count کالا نیاز به سفارش فوری دارد.
+            </div>
+
+            <div class="row">
+                <!-- آمار هشدارها -->
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-danger">
+                        <div class="inner">
+                            <h3>@Model.Count</h3>
+                            <p>کالاهای نیازمند سفارش</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-warning">
+                        <div class="inner">
+                            <h3>@Model.Count(a => a.AlertLevel == "HIGH")</h3>
+                            <p>هشدار بالا</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-skull-crossbones"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-info">
+                        <div class="inner">
+                            <h3>@Model.Sum(a => a.ShortageAmount).ToString("N0")</h3>
+                            <p>تعداد مورد نیاز</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div class="small-box bg-secondary">
+                        <div class="inner">
+                            <h3>@Model.Average(a => a.ShortageAmount).ToString("N0")</h3>
+                            <p>میانگین کمبود</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">لیست کالاهای نیازمند سفارش</h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>کالا</th>
+                                    <th>کد اصلی</th>
+                                    <th>موجودی فعلی</th>
+                                    <th>نقطه سفارش</th>
+                                    <th>موجودی اطمینان</th>
+                                    <th>مقدار کمبود</th>
+                                    <th>سطح هشدار</th>
+                                    <th>اقدام</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var alert in Model.OrderByDescending(a => a.AlertLevel).ThenByDescending(a => a.ShortageAmount))
+                                {
+                                    <tr class="@(alert.AlertLevel == "HIGH" ? "table-danger" : alert.AlertLevel == "MEDIUM" ? "table-warning" : "")">
+                                        <td>
+                                            <i class="fas fa-box text-primary me-2"></i>
+                                            <strong>@alert.ProductName</strong>
+                                        </td>
+                                        <td>
+                                            <code>@alert.MainCode</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-@(alert.CurrentQuantity == 0 ? "danger" : "warning")">
+                                                @alert.CurrentQuantity.ToString("N0")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@alert.ReorderPoint.ToString("N0")</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">@alert.SafetyStock.ToString("N0")</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger">@alert.ShortageAmount.ToString("N0")</span>
+                                        </td>
+                                        <td>
+                                            @if (alert.AlertLevel == "HIGH")
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-exclamation-triangle me-1"></i> بالا
+                                                </span>
+                                            }
+                                            else if (alert.AlertLevel == "MEDIUM")
+                                            {
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-exclamation-circle me-1"></i> متوسط
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-info-circle me-1"></i> پایین
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="/Products/Edit/@alert.ProductId" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit me-1"></i> ویرایش
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خلاصه هشدارها -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">توزیع سطح هشدار</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="alertLevelChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">اقدامات پیشنهادی</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-danger">
+                                <h6><i class="fas fa-fire me-2"></i> هشدار بالا (@Model.Count(a => a.AlertLevel == "HIGH"))</h6>
+                                <p class="mb-2">سفارش فوری ضروری است</p>
+                            </div>
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-clock me-2"></i> هشدار متوسط (@Model.Count(a => a.AlertLevel == "MEDIUM"))</h6>
+                                <p class="mb-2">در اسرع وقت سفارش دهید</p>
+                            </div>
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-eye me-2"></i> هشدار پایین (@Model.Count(a => a.AlertLevel == "LOW"))</h6>
+                                <p class="mb-0">نیاز به نظارت دارد</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        @if (Model.Any())
+        {
+            <text>
+            var ctx = document.getElementById('alertLevelChart').getContext('2d');
+            var alertLevelChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['هشدار بالا', 'هشدار متوسط', 'هشدار پایین'],
+                    datasets: [{
+                        data: [
+                            @Model.Count(a => a.AlertLevel == "HIGH"),
+                            @Model.Count(a => a.AlertLevel == "MEDIUM"),
+                            @Model.Count(a => a.AlertLevel == "LOW")
+                        ],
+                        backgroundColor: [
+                            '#dc3545',
+                            '#ffc107',
+                            '#17a2b8'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+    });
+    </script>
+}

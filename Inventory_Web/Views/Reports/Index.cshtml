@@ -1,0 +1,293 @@
+﻿@{
+    ViewData["Title"] = "گزارشات سیستم انبار";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">گزارشات سیستم انبار</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container-fluid">
+        <!-- کارت‌های گزارشات -->
+        <div class="row">
+            <!-- گزارش موجودی کلی -->
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>موجودی کلی</h3>
+                        <p>خلاصه وضعیت انبارها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <a href="/Reports/InventorySummary" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- گزارش موجودی انبارها -->
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>موجودی انبارها</h3>
+                        <p>توزیع کالا در انبارها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <a href="/Reports/WarehouseInventory" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- گزارش برندها -->
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>گزارش برندها</h3>
+                        <p>موجودی بر اساس برند</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <a href="/Reports/BrandSummary" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- هشدار کمبود موجودی -->
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>هشدار کمبود</h3>
+                        <p>کالاهای نیازمند سفارش</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <a href="/Reports/LowStockAlerts" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ردیف دوم کارت‌ها -->
+        <div class="row">
+            <!-- گزارش تفصیلی برندها -->
+            <div class="col-lg-4 col-6">
+                <div class="small-box bg-primary">
+                    <div class="inner">
+                        <h3>تفصیلی برندها</h3>
+                        <p>توزیع برند در انبارها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <a href="/Reports/BrandInventory" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- گزارش کالا و برند -->
+            <div class="col-lg-4 col-6">
+                <div class="small-box bg-secondary">
+                    <div class="inner">
+                        <h3>کالا و برند</h3>
+                        <p>ارتباط کالاها و برندها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <a href="/Reports/ProductBrandSummary" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- گزارش فعالیت کاربران -->
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser"))
+            {
+                <div class="col-lg-4 col-6">
+                    <div class="small-box bg-dark">
+                        <div class="inner">
+                            <h3>فعالیت کاربران</h3>
+                            <p>گزارش عملکرد کاربران</p>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <a href="/Reports/UserActivity" class="small-box-footer">
+                            مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ردیف سوم کارتها - گزارشات مراکز هزینه -->
+        <div class="row">
+            <!-- تحلیل مراکز هزینه -->
+            <div class="col-lg-4 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>تحلیل مراکز هزینه</h3>
+                        <p>آمار کلی مراکز هزینه</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <a href="/Reports/CostCenterAnalysis" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- خلاصه مراکز هزینه -->
+            <div class="col-lg-4 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>خلاصه مراکز هزینه</h3>
+                        <p>لیست و عملکرد مراکز هزینه</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <a href="/Reports/CostCenterSummary" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- تراکنش‌های مراکز هزینه -->
+            <div class="col-lg-4 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>تراکنش‌های مراکز هزینه</h3>
+                        <p>لیست کامل تراکنش‌ها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <a href="/Reports/CostCenterTransactions" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .small-box {
+            border-radius: 0.25rem;
+            box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
+            position: relative;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+            .small-box > .inner {
+                padding: 10px;
+            }
+
+            .small-box h3 {
+                font-size: 2.2rem;
+                font-weight: bold;
+                margin: 0 0 10px 0;
+                white-space: nowrap;
+                padding: 0;
+            }
+
+            .small-box p {
+                font-size: 1rem;
+                color: rgba(255,255,255,0.8);
+            }
+
+            .small-box .icon {
+                position: absolute;
+                top: 15px;
+                left: 15px;
+                z-index: 0;
+                font-size: 70px;
+                color: rgba(0,0,0,0.15);
+                transition: transform .3s linear;
+            }
+
+            .small-box:hover .icon {
+                transform: scale(1.1);
+            }
+
+            .small-box > .small-box-footer {
+                position: relative;
+                text-align: center;
+                padding: 3px 0;
+                color: rgba(255,255,255,0.8);
+                display: block;
+                z-index: 10;
+                background: rgba(0,0,0,0.1);
+                text-decoration: none;
+            }
+
+                .small-box > .small-box-footer:hover {
+                    color: #fff;
+                    background: rgba(0,0,0,0.15);
+                }
+
+        /* رنگ‌های مختلف برای کارت‌ها */
+        .bg-info {
+            background-color: #17a2b8 !important;
+        }
+
+        .bg-success {
+            background-color: #28a745 !important;
+        }
+
+        .bg-warning {
+            background-color: #ffc107 !important;
+        }
+
+        .bg-danger {
+            background-color: #dc3545 !important;
+        }
+
+        .bg-primary {
+            background-color: #007bff !important;
+        }
+
+        .bg-secondary {
+            background-color: #6c757d !important;
+        }
+
+        .bg-dark {
+            background-color: #343a40 !important;
+        }
+
+        /* رنگ‌های جدید برای مراکز هزینه */
+        .bg-purple {
+            background-color: #6f42c1 !important;
+        }
+
+        .bg-pink {
+            background-color: #e83e8c !important;
+        }
+
+        .bg-teal {
+            background-color: #20c997 !important;
+        }
+    </style>
+}

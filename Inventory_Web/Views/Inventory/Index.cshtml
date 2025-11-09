@@ -1,0 +1,180 @@
+﻿@model List<Inventory_Web.Controllers.InventoryItemDto>
+@{
+    ViewData["Title"] = "مدیریت موجودی انبارها";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // دریافت لیست انبارهای قابل دسترسی از ViewBag
+    var accessibleWarehouses = ViewBag.AccessibleWarehouses as List<Inventory_Web.Controllers.WarehouseAccessInfoModel> ?? new List<Inventory_Web.Controllers.WarehouseAccessInfoModel>();
+    var selectedWarehouseId = ViewBag.SelectedWarehouseId as int?;
+    var searchString = ViewBag.SearchString as string;
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="card-title">موجودی انبارها</h3>
+            <div>
+                <span class="badge bg-primary ms-2">@Model.Count آیتم</span>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        <!-- فرم جستجو و فیلتر -->
+    <div class="row mb-4">
+
+        <div class="col-md-6">
+            <form method="get" action="@Url.Action("Index")" class="d-flex">
+                <div class="input-group">
+                    <input type="text" name="searchString" class="form-control"
+                           placeholder="جستجو بر اساس نام کالا یا کد کالا..."
+                           value="@searchString">
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="fas fa-search"></i> جستجو
+                    </button>
+                    @if (!string.IsNullOrEmpty(searchString) || selectedWarehouseId.HasValue)
+                    {
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> پاک کردن
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-6">
+            <form method="get" action="@Url.Action("Index")" id="warehouseFilterForm">
+                <div class="input-group">
+                    <select name="warehouseId" class="form-control" onchange="document.getElementById('warehouseFilterForm').submit()">
+                        <option value="">همه انبارها</option>
+                        @foreach (var warehouse in accessibleWarehouses)
+                        {
+                            <option value="@warehouse.WarehouseId"
+                                    selected="@(selectedWarehouseId == warehouse.WarehouseId)">
+                                @warehouse.WarehouseName
+                            </option>
+                        }
+                    </select>
+                    @if (!string.IsNullOrEmpty(searchString))
+                    {
+                        <input type="hidden" name="searchString" value="@searchString" />
+                    }
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+        <!-- نمایش اطلاعات فیلتر -->
+        @if (!string.IsNullOrEmpty(searchString) || selectedWarehouseId.HasValue)
+        {
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-filter"></i>
+                <strong>فیلترهای اعمال شده:</strong>
+
+                @if (!string.IsNullOrEmpty(searchString))
+                {
+                    <span class="badge bg-info me-2">جستجو: "@searchString"</span>
+                }
+
+                @if (selectedWarehouseId.HasValue)
+                {
+                    var selectedWarehouse = accessibleWarehouses.FirstOrDefault(w => w.WarehouseId == selectedWarehouseId);
+                    if (selectedWarehouse != null)
+                    {
+                        <span class="badge bg-info me-2">انبار: @selectedWarehouse.WarehouseName</span>
+                    }
+                }
+
+                <span class="badge bg-primary me-2">@Model.Count نتیجه یافت شد</span>
+
+                <a href="@Url.Action("Index")" class="btn btn-sm btn-outline-info me-2">
+                    <i class="fas fa-times"></i> حذف فیلترها
+                </a>
+            </div>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-boxes fa-2x mb-3"></i>
+                @if (!string.IsNullOrEmpty(searchString) || selectedWarehouseId.HasValue)
+                {
+                    <h5>هیچ موجودی با فیلترهای اعمال شده یافت نشد</h5>
+                    <p class="mb-0">لطفاً فیلترهای جستجو را تغییر دهید.</p>
+                    <a href="@Url.Action("Index")" class="btn btn-primary mt-2">مشاهده همه موجودی‌ها</a>
+                }
+                else
+                {
+                    <h5>هیچ موجودی یافت نشد</h5>
+                    <p class="mb-0">هنوز موجودی در سیستم ثبت نشده است.</p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد اصلی</th>
+                            <th>نام کالا</th>
+                            <th>انبار</th>
+                            <th>برند</th>
+                            <th>موجودی</th>
+                            @*<th>آخرین بروزرسانی</th>*@
+                            @*<th>عملیات</th>*@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.ProductMainCode</strong>
+                                </td>
+                                <td>
+                                    <strong>@item.ProductName</strong>
+                                </td>
+                                <td>@item.WarehouseName</td>
+                                <td>@item.BrandName</td>
+                                <td>
+                                    <span class="badge @(item.Quantity > 0 ? "bg-success" : "bg-warning")">
+                                        @item.Quantity
+                                    </span>
+                                </td>
+                                @*<td>@item.LastUpdated.ToString("yyyy/MM/dd HH:mm")</td>*@
+                                @*<td>
+                                        <div class="btn-group btn-group-sm">
+                                            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper") || User.IsInRole("Storekeeper"))
+                                            {
+                                                <a href="@Url.Action("Adjust", new { productId = item.ProductId, warehouseId = item.WarehouseId, brandId = item.BrandId })"
+                                                   class="btn btn-warning" title="تنظیم موجودی">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>*@
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

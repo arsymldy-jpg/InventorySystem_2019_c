@@ -1,0 +1,568 @@
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - سیستم انبارداری</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-rtl@5.3.0/dist/css/bootstrap-rtl.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- فونت فارسی Vazir -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+
+    @RenderSection("Styles", required: false)
+
+<style>
+    :root {
+        --primary-color: #3498db;
+        --secondary-color: #2c3e50;
+        --success-color: #27ae60;
+        --warning-color: #f39c12;
+        --danger-color: #e74c3c;
+    }
+
+    /* RTL Layout */
+    body {
+        font-family: Vazir, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        direction: rtl;
+        background-color: #f4f6f9;
+        margin: 0;
+        padding: 0;
+    }
+
+    .wrapper {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* Sidebar - سمت راست */
+    .sidebar {
+        width: 250px;
+        background-color: var(--secondary-color);
+        color: white;
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        overflow-y: auto;
+        transition: all 0.3s;
+        z-index: 1000;
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        background-color: rgba(0,0,0,0.2);
+        text-align: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .sidebar-header .brand {
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .sidebar-menu li {
+            position: relative;
+        }
+
+        .sidebar-menu a {
+            color: #b8c7ce;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            border-right: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+            .sidebar-menu a:hover {
+                color: white;
+                background-color: rgba(255,255,255,0.1);
+                border-right-color: var(--primary-color);
+            }
+
+            .sidebar-menu a.active {
+                color: white;
+                background-color: rgba(255,255,255,0.1);
+                border-right-color: var(--primary-color);
+            }
+
+        .sidebar-menu i {
+            width: 25px;
+            margin-left: 10px;
+        }
+
+    /* Main Content - سمت چپ */
+    .main-content {
+        flex: 1;
+        margin-right: 250px;
+        transition: all 0.3s;
+    }
+
+    /* Navbar ثابت */
+    .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background-color: var(--primary-color) !important;
+        border-bottom: 1px solid #dee2e6;
+        padding: 0.5rem 1rem;
+    }
+
+    .navbar-brand {
+        color: white !important;
+        font-weight: bold;
+    }
+
+    .navbar-nav .nav-link {
+        color: rgba(255,255,255,0.8) !important;
+    }
+
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+        }
+
+    /* Content */
+    .content-header {
+        background-color: white;
+        padding: 15px 20px;
+        border-bottom: 1px solid #dee2e6;
+        margin-bottom: 20px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    /* Cards */
+    .card {
+        border: none;
+        box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        background-color: white;
+        border-bottom: 1px solid rgba(0,0,0,.125);
+        font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .btn-success {
+        background-color: var(--success-color);
+        border-color: var(--success-color);
+    }
+
+    .btn-warning {
+        background-color: var(--warning-color);
+        border-color: var(--warning-color);
+    }
+
+    .btn-danger {
+        background-color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        background-color: transparent;
+        padding: 0;
+        margin-bottom: 0;
+    }
+
+    /* Footer */
+    .footer {
+        background-color: white;
+        border-top: 1px solid #dee2e6;
+        padding: 15px 20px;
+        margin-top: auto;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .sidebar {
+            right: -250px;
+        }
+
+            .sidebar.active {
+                right: 0;
+            }
+
+        .main-content {
+            margin-right: 0;
+        }
+
+        .sidebar-toggle {
+            display: block !important;
+        }
+    }
+
+    /* User dropdown */
+    .user-menu {
+        margin-left: auto;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+
+        .user-info i {
+            margin-left: 8px;
+        }
+</style>
+
+</head>
+<body>
+    <input type="hidden" id="apiBaseUrl" value="@Configuration["ApiSettings:BaseUrl"]" />
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="brand">
+                <i class="fas fa-warehouse me-2"></i>
+                سیستم انبارداری
+            </a>
+        </div>
+        <ul class="sidebar-menu" id="mainMenu">
+            <!-- منوها به صورت استاتیک پر می‌شوند -->
+            <li class="nav-item">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>داشبورد</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/Products" class="nav-link">
+                    <i class="fas fa-boxes"></i>
+                    <span>کالاها</span>
+                </a>
+            </li>
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/Warehouses" class="nav-link">
+                        <i class="fas fa-warehouse"></i>
+                        <span>انبارها</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper") || User.IsInRole("Storekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/StockOperations" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>عملیات انبار</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper") || User.IsInRole("Storekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/Inventory" class="nav-link">
+                        <i class="fas fa-boxes"></i>
+                        <span>موجودی انبارها</span>
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper")) // || User.IsInRole("Storekeeper") || User.IsInRole("Viewer"))
+            {
+                <li class="nav-item">
+                    <a href="/Brands" class="nav-link">
+                        <i class="fas fa-tags"></i>
+                        <span>برندها</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/CostCenters" class="nav-link">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>مراکز هزینه</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser"))
+            {
+
+                <li class="nav-item">
+                    <a href="/Reports" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>گزارشها</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/WarehouseAccess" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>دسترسی انبارداران</span>
+                    </a>
+                </li>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("SeniorUser") || User.IsInRole("SeniorStorekeeper"))
+            {
+                <li class="nav-item">
+                    <a href="/Users" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>کاربران</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <button class="navbar-toggler d-lg-none" type="button" id="sidebarToggle">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="/">خانه</a>
+                </div>
+
+                <div class="navbar-nav user-menu">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i>
+                            <span id="userName">@User.Identity.Name</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <div class="dropdown-item-text">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-user-circle fa-2x text-gray-600"></i>
+                                        </div>
+                                        <div class="flex-grow-1 me-3">
+                                            <div class="text-dark font-weight-bold">@User.Identity.Name</div>
+                                            <div class="text-muted small">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/Profile"><i class="fas fa-user me-2"></i>پروفایل کاربری</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <!-- در بخش dropdown منوی کاربر -->
+                            <li>
+                                <form action="/Auth/Logout" method="get" style="display: inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-sign-out-alt me-2"></i>خروج
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content Header -->
+        @*<div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0">@ViewData["Title"]</h1>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-start">
+                                <li class="breadcrumb-item"><a href="/">خانه</a></li>
+                                <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+        <!-- Main Content -->
+        @if (TempData["Token"] != null)
+        {
+            <script>
+            // ذخیره توکن در sessionStorage بعد از لاگین
+            sessionStorage.setItem('token', '@TempData["Token"]');
+            console.log('✅ توکن در sessionStorage ذخیره شد');
+
+            // پاک کردن TempData برای جلوگیری از استفاده مجدد
+            @{ TempData.Remove("Token"); }
+            </script>
+        }
+        else if (ViewBag.Token != null)
+        {
+            <script>
+            // ذخیره توکن در sessionStorage
+            sessionStorage.setItem('token', '@ViewBag.Token');
+            console.log('✅ توکن در sessionStorage ذخیره شد');
+            </script>
+        }
+
+        <div class="content">
+            <div class="container-fluid">
+                @RenderBody()
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <strong>سیستم مدیریت انبار</strong> &copy; 2025
+                    </div>
+                    <div class="col-sm-6 text-start">
+                        <strong>نسخه ۱.۰</strong>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // تابع تبدیل تاریخ میلادی به شمسی
+        function gregorianToJalali(gy, gm, gd) {
+            var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+            var jy = (gy <= 1600) ? 0 : 979;
+            gy -= (gy <= 1600) ? 621 : 1600;
+            var gy2 = (gm > 2) ? (gy + 1) : gy;
+            var days = (365 * gy) + (parseInt((gy2 + 3) / 4)) - (parseInt((gy2 + 99) / 100)) +
+                (parseInt((gy2 + 399) / 400)) - 80 + gd + g_d_m[gm - 1];
+            jy += 33 * (parseInt(days / 12053));
+            days %= 12053;
+            jy += 4 * (parseInt(days / 1461));
+            days %= 1461;
+            jy += parseInt((days - 1) / 365);
+            if (days > 365) days = (days - 1) % 365;
+            var jm = (days < 186) ? 1 + parseInt(days / 31) : 7 + parseInt((days - 186) / 30);
+            var jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+            return [jy, jm, jd];
+        }
+
+        function convertToPersianDate(gregorianDateString) {
+            try {
+                if (!gregorianDateString || gregorianDateString === 'ندارد') return gregorianDateString;
+
+                // تجزیه تاریخ و زمان - پشتیبانی از هر دو فرمت / و -
+                let datePart, timePart;
+
+                if (gregorianDateString.includes(' ')) {
+                    [datePart, timePart] = gregorianDateString.split(' ');
+                } else {
+                    datePart = gregorianDateString;
+                    timePart = '';
+                }
+
+                // پشتیبانی از هر دو فرمت / و -
+                let year, month, day;
+                if (datePart.includes('/')) {
+                    [year, month, day] = datePart.split('/').map(Number);
+                } else if (datePart.includes('-')) {
+                    [year, month, day] = datePart.split('-').map(Number);
+                } else {
+                    return gregorianDateString;
+                }
+
+                const jalali = gregorianToJalali(year, month, day);
+                const jalaliYear = jalali[0];
+                const jalaliMonth = jalali[1].toString().padStart(2, '0');
+                const jalaliDay = jalali[2].toString().padStart(2, '0');
+
+                return timePart ?
+                    `${jalaliYear}/${jalaliMonth}/${jalaliDay} ${timePart}` :
+                    `${jalaliYear}/${jalaliMonth}/${jalaliDay}`;
+            } catch (error) {
+                console.error('خطا در تبدیل تاریخ:', error, 'مقدار:', gregorianDateString);
+                return gregorianDateString;
+            }
+        }
+
+        $(document).ready(function () {
+            // تبدیل تمام تاریخ‌های با کلاس persian-date به شمسی
+            $('.persian-date').each(function () {
+                const originalDate = $(this).text().trim();
+
+                if (originalDate && originalDate !== 'ندارد') {
+                    const persianDate = convertToPersianDate(originalDate);
+                    $(this).text(persianDate);
+                }
+            });
+        });
+
+
+        $(document).ready(function () {
+            // مدیریت نمایش/پنهان کردن سایدبار در موبایل
+            $('#sidebarToggle').click(function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $('.sidebar').toggleClass('active');
+                console.log('سایدبار toggle شد:', $('.sidebar').hasClass('active'));
+            });
+
+            // بستن سایدبار هنگام کلیک خارج از آن در موبایل
+            $(document).click(function (event) {
+                if ($(window).width() <= 768) {
+                    if (!$(event.target).closest('.sidebar').length &&
+                        !$(event.target).closest('#sidebarToggle').length &&
+                        $('.sidebar').hasClass('active')) {
+                        $('.sidebar').removeClass('active');
+                        console.log('سایدبار بسته شد (کلیک خارج)');
+                    }
+                }
+            });
+
+            // جلوگیری از بستن سایدبار هنگام کلیک روی خود سایدبار
+            $('.sidebar').click(function (e) {
+                e.stopPropagation();
+            });
+
+            // هایلایت منوی فعال
+            var currentPath = window.location.pathname;
+            $('#mainMenu a').each(function () {
+                if ($(this).attr('href') === currentPath) {
+                    $(this).addClass('active');
+                }
+            });
+
+            // مدیریت تغییر سایز صفحه
+            $(window).resize(function () {
+                if ($(window).width() > 768) {
+                    $('.sidebar').removeClass('active');
+                }
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
